@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit User - Admin Portal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap');
+        :root {
+            --maroon: #7a0b0b;
+            --maroon-dark: #5b0707;
+            --maroon-light: #9b1515;
+            --gold: #d7b15c;
+            --gold-light: #f0d08a;
+            --cream: #fff7e6;
+            --ink: #101828;
+            --muted: #667085;
+            --surface: #ffffff;
+            --bg: #f9f4ec;
+            --border: rgba(122, 11, 11, .12);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 22px;
+            --shadow-sm: 0 2px 8px rgba(16, 24, 40, .07);
+            --shadow-md: 0 8px 30px rgba(16, 24, 40, .10);
+            --shadow-lg: 0 20px 60px rgba(16, 24, 40, .13);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: "DM Sans", system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+        }
+
+        .navbar {
+            background: rgba(91, 7, 7, .97);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid rgba(215, 177, 92, .5);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .25);
+        }
+
+        .navbar h1 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: .3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-logo {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            border-radius: var(--radius-sm);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(215, 177, 92, .2);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .edit-card {
+            background: var(--surface);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+        }
+
+        .edit-card h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-family: "Playfair Display", serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--maroon-dark);
+            border-bottom: 2px solid rgba(215, 177, 92, 0.3);
+            padding-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--ink);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--ink);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .form-group input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(215, 177, 92, 0.15);
+            background: var(--surface);
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .col {
+            flex: 1;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--gold) 0%, #c9952d 100%);
+            color: var(--maroon-dark);
+            border: none;
+            padding: 14px 24px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+            box-shadow: 0 4px 18px rgba(215, 177, 92, .4);
+            font-family: inherit;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(215, 177, 92, .5);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+            .edit-card {
+                padding: 25px 20px;
+            }
+            .container {
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h1>
+        <img src="/static/image.png" alt="Logo" class="nav-logo">
+        Admin Portal
+    </h1>
+    <a href="/dashboard" class="back-btn">&larr; Back to Dashboard</a>
+</div>
+
+<div class="container">
+    <div class="edit-card">
+        <h2>Edit User Info</h2>
+        
+        <form method="POST">
+            <div class="row">
+                <div class="col form-group">
+                    <label>First Name</label>
+                    <input type="text" name="first_name" value="{{ user.first_name }}" required>
+                </div>
+                <div class="col form-group">
+                    <label>Last Name</label>
+                    <input type="text" name="last_name" value="{{ user.last_name }}" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" value="{{ user.email }}" required>
+            </div>
+            
+            <div class="row">
+                <div class="col form-group">
+                    <label>Register Number</label>
+                    <input type="text" name="register_number" value="{{ user.register_number }}" required>
+                </div>
+                <div class="col form-group">
+                    <label>Mobile Number</label>
+                    <input type="text" name="mobile" value="{{ user.mobile }}" required>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col form-group">
+                    <label>Degree</label>
+                    <input type="text" name="degree" value="{{ user.degree }}">
+                </div>
+                <div class="col form-group">
+                    <label>Batch</label>
+                    <input type="text" name="batch" value="{{ user.batch }}">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col form-group">
+                    <label>Level / Semester</label>
+                    <input type="text" name="level" value="{{ user.level }}" placeholder="Level">
+                </div>
+                <div class="col form-group">
+                    <label>&nbsp;</label>
+                    <input type="text" name="semester" value="{{ user.semester }}" placeholder="Semester">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" name="subject" value="{{ user.subject }}">
+            </div>
+
+            <button type="submit" class="btn-save">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

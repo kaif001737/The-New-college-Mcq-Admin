@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Secure Login</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap');
+
+        :root {
+            --maroon: #7a0b0b;
+            --maroon-dark: #5b0707;
+            --maroon-light: #9b1515;
+            --gold: #d7b15c;
+            --gold-light: #f0d08a;
+            --cream: #fff7e6;
+            --ink: #101828;
+            --muted: #667085;
+            --surface: #ffffff;
+            --bg: #f9f4ec;
+            --border: rgba(122, 11, 11, .12);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 22px;
+            --shadow-md: 0 8px 30px rgba(16, 24, 40, .10);
+        }
+        
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: "DM Sans", system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--maroon-dark) 0%, var(--maroon) 50%, #9b1515 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(215, 177, 92, .07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(215, 177, 92, .07) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+        }
+
+        .login-wrapper {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(215, 177, 92, 0.3);
+            padding: 40px 50px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md), 0 0 40px rgba(215, 177, 92, 0.15);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-brand-logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            display: block;
+            object-fit: contain;
+            border-radius: var(--radius-sm);
+        }
+
+        .login-wrapper h2 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-family: "Playfair Display", serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--maroon-dark);
+        }
+
+        .login-wrapper p.subtitle {
+            font-size: 0.95rem;
+            color: var(--muted);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--ink);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .input-group input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(215, 177, 92, 0.15);
+            background: var(--surface);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--gold) 0%, #c9952d 100%);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: var(--maroon-dark);
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+            box-shadow: 0 4px 18px rgba(215, 177, 92, .4);
+            font-family: inherit;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(215, 177, 92, .5);
+        }
+
+        .error-msg {
+            background: rgba(122, 11, 11, 0.1);
+            border: 1px solid rgba(122, 11, 11, 0.2);
+            color: var(--maroon);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 480px) {
+            .login-wrapper {
+                padding: 30px 20px;
+                margin: 20px;
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+    <img src="/static/image.png" alt="Logo" class="login-brand-logo">
+    <h2>Admin Access</h2>
+    <p class="subtitle">Secure portal management</p>
+
+    {% if error %}
+    <div class="error-msg">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST">
+        <div class="input-group">
+            <input type="text" name="username" placeholder="Admin Username" required autocomplete="off">
+        </div>
+        <div class="input-group">
+            <input type="password" name="password" placeholder="Password" required>
+        </div>
+        <button type="submit" class="btn-login">Login to Dashboard</button>
+    </form>
+</div>
+
+</body>
+</html>

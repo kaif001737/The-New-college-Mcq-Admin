@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Analytics | The New College</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --maroon: #7a0b0b;
+            --maroon-dark: #5b0707;
+            --gold: #d7b15c;
+            --bg: #f9f4ec;
+            --surface: #ffffff;
+            --ink: #101828;
+            --muted: #667085;
+            --border: rgba(122, 11, 11, .12);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --shadow-sm: 0 4px 15px rgba(16, 24, 40, .05);
+            --shadow-md: 0 8px 30px rgba(16, 24, 40, .08);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "DM Sans", sans-serif;
+            background-color: var(--bg);
+            color: var(--ink);
+        }
+
+        /* Navbar styles from dashboard */
+        .navbar {
+            background: rgba(91, 7, 7, .97);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid rgba(215, 177, 92, .5);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .25);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar h1 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: 1.4rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-logo {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+        }
+
+        .btn-nav-link:hover {
+            color: var(--gold);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header-row h2 {
+            font-family: "Playfair Display", serif;
+            font-size: 2rem;
+            color: var(--maroon-dark);
+            margin: 0;
+        }
+
+        .grid-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--maroon);
+            font-family: "Playfair Display", serif;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .chart-container {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            padding: 1.2rem;
+            box-shadow: var(--shadow-sm);
+            height: 320px;
+            display: flex;
+            flex-direction: column;
+            animation: slideUpFade 0.8s ease forwards;
+            opacity: 0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            animation: slideUpFade 0.8s ease forwards;
+            opacity: 0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Staggered animation delays */
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .chart-container:nth-child(1) { animation-delay: 0.4s; }
+        .chart-container:nth-child(2) { animation-delay: 0.6s; }
+        .chart-container:nth-child(3) { animation-delay: 0.8s; }
+        .chart-container:nth-child(4) { animation-delay: 1.0s; }
+
+        .chart-wrapper {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .chart-header {
+            font-family: "Playfair Display", serif;
+            font-size: 1.15rem;
+            color: var(--maroon-dark);
+            margin-bottom: 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(122, 11, 11, 0.1);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .live-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            animation: pulse-live 2s infinite;
+        }
+        
+        @keyframes pulse-live {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* Leaderboard table styles */
+        .table-wrapper {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-sm);
+            animation: slideUpFade 0.8s ease forwards;
+            opacity: 0;
+            animation-delay: 1.2s;
+        }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: rgba(122, 11, 11, .03); padding: 16px 20px; font-weight: 600; color: var(--maroon-dark); font-size: 0.85rem; text-transform: uppercase; border-bottom: 2px solid var(--border); letter-spacing: 0.5px; }
+        td { padding: 16px 20px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 0.95rem; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(215, 177, 92, .03); }
+        .rank-medal { font-size: 1.2rem; display: inline-block; width: 24px; text-align: center; }
+
+        /* Tabs Styles */
+        .tabs-header {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+        
+        .tab-btn {
+            background: none;
+            border: none;
+            font-family: "DM Sans", sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+        
+        .tab-btn:hover {
+            background: rgba(122, 11, 11, .05);
+            color: var(--maroon);
+        }
+        
+        .tab-btn.active {
+            background: var(--maroon);
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(122, 11, 11, 0.2);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: slideUpFade 0.4s ease forwards;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+
+        .btn-send-mail {
+            background: linear-gradient(135deg, var(--gold) 0%, #c9952d 100%);
+            color: var(--maroon-dark);
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 10px rgba(215, 177, 92, .3);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-send-mail:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(215, 177, 92, .4);
+        }
+        
+        .btn-send-mail:disabled {
+            background: #e0e0e0;
+            color: #9e9e9e;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .toast-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--surface);
+            border-left: 4px solid var(--maroon);
+            padding: 15px 20px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(120%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+
+        .toast-notification.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 800px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            .header-row {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .grid-stats {
+                grid-template-columns: 1fr;
+            }
+            .charts-grid {
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            .tabs-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+                border-bottom: none;
+            }
+            .tab-btn {
+                width: 100%;
+                text-align: center;
+                border-bottom: 1px solid var(--border);
+                border-radius: var(--radius-sm);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h1>
+        <img src="/static/image.png" alt="Logo" class="nav-logo">
+        Admin Portal
+    </h1>
+    <div style="display: flex; gap: 20px; align-items: center;">
+        <a href="/dashboard" class="btn-nav-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.707 1.5ZM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5 5 5Z"/>
+            </svg>
+            Dashboard
+        </a>
+        <a href="/logout" class="btn-nav-link" style="color: #ff6b6b;">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header-row">
+        <h2>Assessment Analytics</h2>
+    </div>
+
+    <div class="grid-stats">
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.total_users }}</div>
+            <div class="stat-label">Registered Students</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.total_exams }}</div>
+            <div class="stat-label">Exams Taken</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.passed }}</div>
+            <div class="stat-label">Passed Exams</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.violation_count }}</div>
+            <div class="stat-label">Violations</div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-container">
+            <div class="chart-header">Pass vs Fail Ratio</div>
+            <div class="chart-wrapper"><canvas id="passFailChart"></canvas></div>
+        </div>
+        <div class="chart-container">
+            <div class="chart-header"><span class="live-indicator"></span> Live Score Distribution</div>
+            <div class="chart-wrapper"><canvas id="scoreDistChart"></canvas></div>
+        </div>
+        <div class="chart-container">
+            <div class="chart-header">Students by Degree</div>
+            <div class="chart-wrapper"><canvas id="degreeChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="leaderboard-section">
+        <div class="header-row" style="margin-top: 3rem;">
+            <h2>Detailed Assessment Categories</h2>
+        </div>
+        
+        <div class="tabs-header">
+            <button class="tab-btn active" onclick="switchTab(event, 'pass')">Passed Students ({{ passed_students|length }})</button>
+            <button class="tab-btn" onclick="switchTab(event, 'fail')">Failed Students ({{ failed_students|length }})</button>
+            <button class="tab-btn" onclick="switchTab(event, 'top')">Top Performers Leaderboard</button>
+        </div>
+        
+        <div id="pass-tab" class="tab-content active">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Register No.</th>
+                            <th>Email</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in passed_students %}
+                        <tr>
+                            <td><strong style="color: var(--ink);">{{ student.name }}</strong></td>
+                            <td>{{ student.register_number }}</td>
+                            <td>{{ student.email }}</td>
+                            <td><strong>{{ student.score }}</strong> / {{ student.total }}</td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div style="flex: 1; background: var(--bg); border-radius: 99px; height: 6px; overflow: hidden; min-width: 80px;">
+                                        <div class="progress-bar-fill" data-width="{{ student.percent }}" style="background: #2e7d32; height: 100%; width: 0%;"></div>
+                                    </div>
+                                    <span style="font-weight: 700; color: #2e7d32;">{{ student.percent }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if student.email %}
+                                <button class="btn-send-mail" 
+                                        data-email="{{ student.email }}" 
+                                        data-name="{{ student.name|escape }}" 
+                                        data-score="{{ student.score }}" 
+                                        data-total="{{ student.total }}" 
+                                        data-percent="{{ student.percent }}"
+                                        onclick="handleSendMailClick(this)">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                      <path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414.05 3.555ZM0 4.697v7.104l5.803-3.558L0 4.697ZM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586l-1.239-.757Zm3.436-.586L16 11.801V4.697l-5.803 3.546Z"/>
+                                    </svg>
+                                    Send Mail
+                                </button>
+                                {% else %}
+                                <span style="font-size: 0.8rem; color: #999;">No Email</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 40px; color: var(--muted); font-style: italic;">No students passed yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="fail-tab" class="tab-content">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Register No.</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in failed_students %}
+                        <tr>
+                            <td><strong style="color: var(--ink);">{{ student.name }}</strong></td>
+                            <td>{{ student.register_number }}</td>
+                            <td><strong>{{ student.score }}</strong> / {{ student.total }}</td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div style="flex: 1; background: var(--bg); border-radius: 99px; height: 6px; overflow: hidden; min-width: 80px;">
+                                        <div class="progress-bar-fill" data-width="{{ student.percent }}" style="background: #ef4444; height: 100%; width: 0%;"></div>
+                                    </div>
+                                    <span style="font-weight: 700; color: #ef4444;">{{ student.percent }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if student.violation %}
+                                    <span style="background: rgba(122, 11, 11, .1); color: var(--maroon); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">Violation</span>
+                                {% else %}
+                                    <span style="color: var(--muted);">Failed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: var(--muted); font-style: italic;">No students failed yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="top-tab" class="tab-content">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Student Name</th>
+                            <th>Register No.</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in stats.top_performers %}
+                        <tr>
+                            <td>
+                                <span class="rank-medal">
+                                {% if loop.index == 1 %}🥇
+                                {% elif loop.index == 2 %}🥈
+                                {% elif loop.index == 3 %}🥉
+                                {% else %}<strong>{{ loop.index }}</strong>{% endif %}
+                                </span>
+                            </td>
+                            <td><strong style="color: var(--ink);">{{ student.name }}</strong></td>
+                            <td>{{ student.register_number }}</td>
+                            <td><strong>{{ student.score }}</strong> / {{ student.total }}</td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div style="flex: 1; background: var(--bg); border-radius: 99px; height: 6px; overflow: hidden; min-width: 100px;">
+                                        <div class="progress-bar-fill" data-width="{{ student.percent }}" style="background: linear-gradient(90deg, var(--maroon) 0%, var(--gold) 100%); height: 100%; width: 0%;"></div>
+                                    </div>
+                                    <span style="font-weight: 700; color: var(--maroon-dark);">{{ student.percent }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: var(--muted); font-style: italic;">No results available yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast-notification">
+    <div style="color: #2e7d32; display: flex; align-items: center;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+        </svg>
+    </div>
+    <div style="font-family: 'DM Sans', sans-serif;">
+        <strong style="display: block; color: var(--ink); margin-bottom: 2px;">Email Sent!</strong>
+        <span id="toast-msg" style="color: var(--muted); font-size: 0.9rem;">The result email has been successfully delivered.</span>
+    </div>
+</div>
+
+<script>
+    // Set dynamic widths to avoid IDE CSS linter errors
+    document.querySelectorAll('.progress-bar-fill').forEach(bar => {
+        bar.style.width = bar.getAttribute('data-width') + '%';
+    });
+</script>
+
+<script id="stats-data" type="application/json">
+    {{ stats | tojson | safe }}
+</script>
+
+<script>
+    // Maroon & Gold palette for charts
+    const maroon = '#7a0b0b';
+    const gold = '#d7b15c';
+    const maroonLight = '#9b1515';
+    const goldLight = '#f0d08a';
+    const gray = '#e0e0e0';
+
+    // Parse the stats data
+    const stats = JSON.parse(document.getElementById('stats-data').textContent);
+
+    // 1. Pass/Fail Pie Chart
+    const ctxPassFail = document.getElementById('passFailChart').getContext('2d');
+    new Chart(ctxPassFail, {
+        type: 'pie',
+        data: {
+            labels: ['Passed', 'Failed'],
+            datasets: [{
+                data: [stats.passed, stats.failed],
+                backgroundColor: [gold, maroon],
+                borderWidth: 1,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 2000,
+                easing: 'easeOutQuart'
+            },
+            interaction: {
+                mode: 'nearest',
+                intersect: true,
+            },
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    backgroundColor: 'rgba(122, 11, 11, 0.9)',
+                    titleFont: { family: "'DM Sans', sans-serif", size: 14 },
+                    bodyFont: { family: "'DM Sans', sans-serif", size: 13 },
+                    padding: 12,
+                    cornerRadius: 8,
+                    displayColors: true
+                }
+            }
+        }
+    });
+
+    // 2. Score Distribution Bar Chart
+    const ctxScoreDist = document.getElementById('scoreDistChart').getContext('2d');
+    const scoreDistChart = new Chart(ctxScoreDist, {
+        type: 'bar',
+        data: {
+            labels: ['0-20%', '21-40%', '41-60%', '61-80%', '81-100%'],
+            datasets: [{
+                label: 'Number of Students',
+                data: [
+                    stats.score_distribution['0-20%'], 
+                    stats.score_distribution['21-40%'], 
+                    stats.score_distribution['41-60%'], 
+                    stats.score_distribution['61-80%'], 
+                    stats.score_distribution['81-100%']
+                ],
+                backgroundColor: maroon,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 2000,
+                easing: 'easeOutQuart'
+            },
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(122, 11, 11, 0.9)',
+                    titleFont: { family: "'DM Sans', sans-serif", size: 14 },
+                    bodyFont: { family: "'DM Sans', sans-serif", size: 13 },
+                    padding: 12,
+                    cornerRadius: 8
+                }
+            }
+        }
+    });
+
+    // Live Polling for Score Distribution
+    setInterval(async () => {
+        try {
+            const res = await fetch('/api/live_score_distribution');
+            if(res.ok) {
+                const data = await res.json();
+                scoreDistChart.data.datasets[0].data = [
+                    data['0-20%'], data['21-40%'], data['41-60%'], data['61-80%'], data['81-100%']
+                ];
+                scoreDistChart.update();
+            }
+        } catch(e) {
+            console.error('Failed to fetch live data:', e);
+        }
+    }, 5000); // Update every 5 seconds
+
+    // 3. Degree Distribution Doughnut/Bar
+    const degreeCounts = stats.degree_counts;
+    const ctxDegree = document.getElementById('degreeChart').getContext('2d');
+    new Chart(ctxDegree, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(degreeCounts),
+            datasets: [{
+                label: 'Students',
+                data: Object.values(degreeCounts),
+                backgroundColor: gold,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 2000,
+                easing: 'easeOutQuart'
+            },
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(122, 11, 11, 0.9)',
+                    titleFont: { family: "'DM Sans', sans-serif", size: 14 },
+                    bodyFont: { family: "'DM Sans', sans-serif", size: 13 },
+                    padding: 12,
+                    cornerRadius: 8
+                }
+            }
+        }
+    });
+    function switchTab(event, tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(tabId + '-tab').classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-msg');
+        toastMsg.textContent = message;
+        toast.classList.add('show');
+        
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    async function handleSendMailClick(btnElement) {
+        const email = btnElement.getAttribute('data-email');
+        const name = btnElement.getAttribute('data-name');
+        const score = parseInt(btnElement.getAttribute('data-score'));
+        const total = parseInt(btnElement.getAttribute('data-total'));
+        const percent = parseFloat(btnElement.getAttribute('data-percent'));
+        
+        await sendPassEmail(email, name, score, total, percent, btnElement);
+    }
+
+    async function sendPassEmail(email, name, score, total, percent, btnElement) {
+        if(!confirm(`Are you sure you want to send the pass email to ${name} (${email})?`)) return;
+        
+        const originalContent = btnElement.innerHTML;
+        btnElement.innerHTML = `<svg style="animation: spin 1s linear infinite;" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/><path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"/></svg> Sending...`;
+        btnElement.disabled = true;
+        
+        try {
+            const response = await fetch('/send_pass_email', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email, name, score, total, percent })
+            });
+            
+            const result = await response.json();
+            
+            if(response.ok) {
+                btnElement.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/></svg> Sent`;
+                btnElement.style.background = '#e8f5e9';
+                btnElement.style.color = '#2e7d32';
+                showToast(`Email sent to ${name}`);
+            } else {
+                alert(`Error: ${result.error}`);
+                btnElement.innerHTML = originalContent;
+                btnElement.disabled = false;
+            }
+        } catch (error) {
+            alert('Failed to send email. Please try again.');
+            console.error(error);
+            btnElement.innerHTML = originalContent;
+            btnElement.disabled = false;
+        }
+    }
+</script>
+
+<style>
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+</style>
+
+</body>
+</html>

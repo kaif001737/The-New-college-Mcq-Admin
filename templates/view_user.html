@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View User - Admin Portal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap');
+        :root {
+            --maroon: #7a0b0b;
+            --maroon-dark: #5b0707;
+            --maroon-light: #9b1515;
+            --gold: #d7b15c;
+            --gold-light: #f0d08a;
+            --cream: #fff7e6;
+            --ink: #101828;
+            --muted: #667085;
+            --surface: #ffffff;
+            --bg: #f9f4ec;
+            --border: rgba(122, 11, 11, .12);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 22px;
+            --shadow-sm: 0 2px 8px rgba(16, 24, 40, .07);
+            --shadow-md: 0 8px 30px rgba(16, 24, 40, .10);
+            --shadow-lg: 0 20px 60px rgba(16, 24, 40, .13);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: "DM Sans", system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+        }
+
+        .navbar {
+            background: rgba(91, 7, 7, .97);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid rgba(215, 177, 92, .5);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .25);
+        }
+
+        .navbar h1 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: .3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-logo {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            border-radius: var(--radius-sm);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(215, 177, 92, .2);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .view-card {
+            background: var(--surface);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 30px;
+        }
+
+        .view-card h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-family: "Playfair Display", serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--maroon-dark);
+            border-bottom: 2px solid rgba(215, 177, 92, 0.3);
+            padding-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .info-item {
+            margin-bottom: 15px;
+        }
+
+        .info-label {
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: var(--ink);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .info-value.empty {
+            color: #999;
+            font-style: italic;
+        }
+
+        .btn-edit {
+            background: rgba(215, 177, 92, .15);
+            color: var(--maroon-dark);
+            border: 1px solid rgba(215, 177, 92, .3);
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-edit:hover {
+            background: var(--gold);
+            color: var(--maroon-dark);
+        }
+
+        .table-wrapper {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            box-shadow: var(--shadow-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(122, 11, 11, .03);
+            padding: 14px 20px;
+            font-weight: 600;
+            color: var(--maroon-dark);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        td strong {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .violation-badge {
+            background: rgba(122, 11, 11, .1);
+            color: var(--maroon);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(122, 11, 11, .2);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .view-card {
+                padding: 25px 20px;
+            }
+            .container {
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h1>
+        <img src="/static/image.png" alt="Logo" class="nav-logo">
+        Admin Portal
+    </h1>
+    <a href="/dashboard" class="back-btn">&larr; Back to Dashboard</a>
+</div>
+
+<div class="container">
+    <div class="view-card">
+        <h2>User Details <a href="/edit_user/{{ user._id }}" class="btn-edit">Edit User</a></h2>
+        
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Full Name</div>
+                <div class="info-value">{{ user.first_name }} {{ user.last_name }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Register Number</div>
+                <div class="info-value">{{ user.register_number }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Email Address</div>
+                <div class="info-value">{{ user.email }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Mobile Number</div>
+                <div class="info-value">{{ user.mobile or '<span class="empty">Not provided</span>'|safe }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Degree & Batch</div>
+                <div class="info-value">{{ user.degree or 'N/A' }} ({{ user.batch or 'N/A' }})</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Level & Semester</div>
+                <div class="info-value">Lvl {{ user.level or 'N/A' }}, Sem {{ user.semester or 'N/A' }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Subject</div>
+                <div class="info-value">{{ user.subject or '<span class="empty">Not provided</span>'|safe }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="view-card">
+        <h2>Exam History</h2>
+        
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Score</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td><strong>{{ result.score }}</strong></td>
+                        <td>{{ result.total }}</td>
+                        <td>
+                            {% if result.terminated_due_to_violation %}
+                                <span class="violation-badge">Terminated (Violation)</span>
+                            {% else %}
+                                <span style="color: #4ade80;">Completed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; padding: 30px; font-style: italic; color: var(--muted);">No exam results found for this user.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
